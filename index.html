@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banana Curvature Champion</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background-color: #FFF8E1;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            background-image: radial-gradient(circle, #FFECB3 10%, transparent 10%);
+            background-size: 30px 30px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFF3E0 100%);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(255, 152, 0, 0.2);
+            border: 6px double #FFA000;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border: 2px dashed #FFC107;
+            border-radius: 30px;
+            pointer-events: none;
+            animation: rotate 60s linear infinite;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        h1 {
+            color: #E65100;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #FF9800, #FF5722);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 25%;
+            width: 50%;
+            height: 4px;
+            background: linear-gradient(to right, transparent, #FFC107, transparent);
+            border-radius: 2px;
+        }
+        
+        .banana-emoji {
+            font-size: 4em;
+            animation: bounce 2s infinite, rotateBanana 5s infinite;
+            display: inline-block;
+            transform-origin: bottom center;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) rotate(-10deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+        
+        @keyframes rotateBanana {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+        
+        .upload-area {
+            border: 4px dashed #FFB300;
+            padding: 40px 30px;
+            margin: 30px 0;
+            border-radius: 20px;
+            background-color: rgba(255, 243, 224, 0.6);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-area:hover {
+            background-color: rgba(255, 236, 179, 0.8);
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.3);
+        }
+        
+        .upload-area::before {
+            content: "🍌";
+            position: absolute;
+            font-size: 100px;
+            opacity: 0.1;
+            right: 20px;
+            bottom: 10px;
+            transform: rotate(30deg);
+        }
+        
+        button {
+            background: linear-gradient(to bottom, #FFC107, #FF9800);
+            color: #5D4037;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 20px 0;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button:hover {
+            background: linear-gradient(to bottom, #FFA000, #F57C00);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(255, 152, 0, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        button::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+        
+        button:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(20, 20);
+                opacity: 0;
+            }
+        }
+        
+        .results {
+            display: none;
+            margin-top: 40px;
+            text-align: left;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .banana-item {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: linear-gradient(to right, #FFF8E1, #FFECB3);
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border-left: 5px solid #FFA000;
+        }
+        
+        .banana-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.2);
+        }
+        
+        .banana-img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-right: 25px;
+            border: 4px solid #FFC107;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+        }
+        
+        .winner {
+            background: linear-gradient(to right, #FFECB3, #FFE082);
+            border-left: 5px solid #FF6D00;
+            animation: pulse 1.5s infinite, glow 2s infinite alternate;
+            position: relative;
+        }
+        
+        .winner::before {
+            content: "🏆";
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 30px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 10px -5px #FF9800; }
+            to { box-shadow: 0 0 20px 5px #FFC107; }
+        }
+        
+        .certificate {
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #FFFDE7 0%, #FFF9C4 100%);
+            border-radius: 20px;
+            border: 3px double #FFA000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .certificate::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><text x="10" y="50" font-family="Arial" font-size="20" fill="%23FFECB3" opacity="0.3">BANANA AWARD</text></svg>');
+            background-repeat: repeat;
+            opacity: 0.3;
+        }
+        
+        .fun-fact {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+            border-radius: 15px;
+            border-left: 5px solid #2196F3;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .fun-fact::before {
+            content: "💡";
+            position: absolute;
+            left: 15px;
+            top: -15px;
+            font-size: 30px;
+            background: #FFF;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .share-buttons {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .share-buttons button {
+            flex: 1;
+            min-width: 150px;
+            max-width: 200px;
+        }
+        
+        #downloadCert {
+            background: linear-gradient(to bottom, #4CAF50, #2E7D32);
+            color: white;
+        }
+        
+        #shareCert {
+            background: linear-gradient(to bottom, #2196F3, #1565C0);
+            color: white;
+        }
+        
+        #downloadCert:hover {
+            background: linear-gradient(to bottom, #388E3C, #1B5E20);
+        }
+        
+        #shareCert:hover {
+            background: linear-gradient(to bottom, #1976D2, #0D47A1);
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            border-radius: 50%;
+            animation: confetti 5s ease-in-out infinite;
+        }
+        
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(500px) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍌 Banana Curvature Champion 🍌</h1>
+        <p class="banana-emoji">🍌</p>
+        <p style="font-size: 1.2em; color: #5D4037;">Discover which banana has the most <span style="font-weight: bold; color: #E65100;">golden curve</span> worthy of a trophy!</p>
+        
+        <div class="upload-area" id="dropZone">
+            <h2 style="margin-top: 0; color: #FF6D00;">📤 Drag & Drop Banana Photos Here</h2>
+            <p style="font-size: 1.1em;">or</p>
+            <input type="file" id="fileInput" accept="image/*" multiple style="display: none;">
+            <button onclick="document.getElementById('fileInput').click()">Choose Banana Files</button>
+            <p style="font-size: 0.9em; color: #795548;">(Up to 10 bananas at once)</p>
+        </div>
+        
+        <button id="analyzeBtn" style="display: none;">Analyze My Bananas!</button>
+        
+        <div class="results" id="results">
+            <h2 style="text-align: center; color: #FF6D00; border-bottom: 2px dashed #FFB300; padding-bottom: 10px; margin-bottom: 30px;">🏆 Banana Curvature Results 🏆</h2>
+            <div id="bananaList"></div>
+            
+            <div class="certificate" id="certificate" style="display: none;">
+                <h3 style="text-align: center; font-size: 1.8em; color: #E65100; margin-top: 0;">🎉 Certificate of Curvature Excellence 🎉</h3>
+                <p id="certText" style="font-size: 1.2em; line-height: 1.6; text-align: center;"></p>
+                <div style="display: flex; justify-content: center; gap: 20px; margin-top: 30px;">
+                    <button id="downloadCert">Download Certificate</button>
+                    <button id="shareCert">Share Your Win</button>
+                </div>
+            </div>
+            
+            <div class="fun-fact" id="funFact">
+                <h3 style="color: #1565C0; margin-top: 5px;">🍌 Did You Know?</h3>
+                <p id="factText" style="font-size: 1.1em;"></p>
+            </div>
+            
+            <div class="share-buttons">
+                <button onclick="shareResults()">Share Results</button>
+                <button onclick="resetApp()">Try New Bananas</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample banana facts
+        const bananaFacts = [
+            "The average banana has a curvature angle of about 30 degrees!",
+            "Bananas are berries, but strawberries aren't!",
+            "The more curved a banana is, the riper it tends to be.",
+            "There are over 1,000 varieties of bananas in the world!",
+            "The scientific name for banana is 'Musa sapientum' which means 'fruit of the wise men'.",
+            "Bananas float in water because they are less dense than water.",
+            "The curve of bananas helps them point upwards towards the sun as they grow."
+        ];
+        
+        let uploadedFiles = [];
+        let winnerData = null;
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resultsDiv = document.getElementById('results');
+        const bananaList = document.getElementById('bananaList');
+        const certificateDiv = document.getElementById('certificate');
+        const certText = document.getElementById('certText');
+        const factText = document.getElementById('factText');
+        
+        // Handle drag and drop
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.backgroundColor = '#FFECB3';
+        });
+        
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.style.backgroundColor = 'rgba(255, 243, 224, 0.6)';
+        });
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.backgroundColor = 'rgba(255, 243, 224, 0.6)';
+            handleFiles(e.dataTransfer.files);
+        });
+        
+        // Handle file selection
+        fileInput.addEventListener('change', () => {
+            handleFiles(fileInput.files);
+        });
+        
+        function handleFiles(files) {
+            uploadedFiles = Array.from(files).slice(0, 10); // Limit to 10 files
+            if (uploadedFiles.length > 0) {
+                analyzeBtn.style.display = 'inline-block';
+                createConfetti();
+            }
+        }
+        
+        // Create celebration confetti
+        function createConfetti() {
+            const colors = ['#FFC107', '#FF9800', '#FF5722', '#4CAF50', '#2196F3', '#9C27B0'];
+            const container = document.querySelector('.container');
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.width = Math.random() * 8 + 5 + 'px';
+                confetti.style.height = confetti.style.width;
+                confetti.style.animationDuration = Math.random() * 3 + 2 + 's';
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(confetti);
+                
+                // Remove confetti after animation
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+        
+        // Analyze button click
+        analyzeBtn.addEventListener('click', analyzeBananas);
+        
+        function analyzeBananas() {
+            if (uploadedFiles.length === 0) return;
+            
+            // Clear previous results
+            bananaList.innerHTML = '';
+            
+            let bestBanana = null;
+            let bestScore = 0;
+            
+            // Process each banana
+            uploadedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    // Simulate curvature analysis (random for demo)
+                    const score = Math.random() * 100;
+                    const bananaItem = document.createElement('div');
+                    bananaItem.className = 'banana-item';
+                    
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestBanana = {
+                            file, 
+                            score,
+                            imageUrl: e.target.result
+                        };
+                        bananaItem.classList.add('winner');
+                    }
+                    
+                    bananaItem.innerHTML = `
+                        <img src="${e.target.result}" class="banana-img" alt="Banana">
+                        <div>
+                            <h3 style="color: #5D4037; margin-top: 0;">${file.name.replace(/\.[^/.]+$/, "")}</h3>
+                            <p style="font-size: 1.1em;">Curvature Score: <strong style="color: #E65100; font-size: 1.2em;">${score.toFixed(2)}</strong></p>
+                            <p style="font-style: italic; color: #795548;">${getBananaComment(score)}</p>
+                        </div>
+                    `;
+                    
+                    bananaList.appendChild(bananaItem);
+                    
+                    // If this is the last banana, show results
+                    if (index === uploadedFiles.length - 1) {
+                        winnerData = bestBanana;
+                        showResults(bestBanana);
+                        createConfetti();
+                    }
+                };
+                
+                reader.readAsDataURL(file);
+            });
+            
+            resultsDiv.style.display = 'block';
+            analyzeBtn.style.display = 'none';
+            window.scrollTo({
+                top: resultsDiv.offsetTop - 20,
+                behavior: 'smooth'
+            });
+        }
+        
+        function getBananaComment(score) {
+            if (score > 90) return "🏆 Championship curve! This banana could win awards!";
+            if (score > 70) return "🌟 Impressive bend! Almost perfect curvature!";
+            if (score > 50) return "👍 Solid banana curve! Very respectable!";
+            if (score > 30) return "🤔 Moderate curve. Could be bendier.";
+            return "🍃 Straight as a board! Needs more curve.";
+        }
+        
+        function showResults(winner) {
+            if (winner) {
+                certificateDiv.style.display = 'block';
+                certText.innerHTML = `Congratulations! <strong style="color: #E65100;">${winner.file.name.replace(/\.[^/.]+$/, "")}</strong> won with a curvature score of <strong style="color: #E65100;">${winner.score.toFixed(2)}</strong>!<br><br>
+                This banana has demonstrated exceptional curvature worthy of the highest honor in banana bending!`;
+                
+                // Set up download button
+                document.getElementById('downloadCert').onclick = function() {
+                    downloadCertificate(winner);
+                };
+                
+                // Set up share button
+                document.getElementById('shareCert').onclick = function() {
+                    shareCertificate(winner);
+                };
+            }
+            
+            // Show random banana fact
+            factText.textContent = bananaFacts[Math.floor(Math.random() * bananaFacts.length)];
+        }
+        
+        function downloadCertificate(winner) {
+            // Create a canvas for the certificate
+            const canvas = document.createElement('canvas');
+            canvas.width = 800;
+            canvas.height = 600;
+            const ctx = canvas.getContext('2d');
+            
+            // Certificate design
+            ctx.fillStyle = '#FFF9C4';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Border
+            ctx.strokeStyle = '#FFA000';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+            
+            // Title
+            ctx.fillStyle = '#E65100';
+            ctx.font = 'bold 36px "Comic Sans MS", cursive, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Certificate of Curvature Excellence', canvas.width / 2, 80);
+            
+            // Subtitle
+            ctx.fillStyle = '#FF6D00';
+            ctx.font = '24px "Comic Sans MS", cursive, sans-serif';
+            ctx.fillText('Best Banana Curve Award', canvas.width / 2, 120);
+            
+            // Banana image
+            const img = new Image();
+            img.src = winner.imageUrl;
+            img.onload = function() {
+                ctx.drawImage(img, canvas.width / 2 - 100, 150, 200, 200);
+                
+                // Winner text
+                ctx.fillStyle = '#5D4037';
+                ctx.font = 'italic 20px "Comic Sans MS", cursive, sans-serif';
+                ctx.fillText('This is to certify that', canvas.width / 2, 380);
+                
+                ctx.fillStyle = '#E65100';
+                ctx.font = 'bold 28px "Comic Sans MS", cursive, sans-serif';
+                ctx.fillText(winner.file.name.replace(/\.[^/.]+$/, ""), canvas.width / 2, 420);
+                
+                ctx.fillStyle = '#5D4037';
+                ctx.font = 'italic 20px "Comic Sans MS", cursive, sans-serif';
+                ctx.fillText('has achieved the highest banana curvature score of', canvas.width / 2, 460);
+                
+                ctx.fillStyle = '#E65100';
+                ctx.font = 'bold 36px "Comic Sans MS", cursive, sans-serif';
+                ctx.fillText(winner.score.toFixed(2), canvas.width / 2, 500);
+                
+                // Signature line
+                ctx.strokeStyle = '#5D4037';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(canvas.width / 2 - 100, 540);
+                ctx.lineTo(canvas.width / 2 + 100, 540);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#795548';
+                ctx.font = '16px "Comic Sans MS", cursive, sans-serif';
+                ctx.fillText('Banana Curvature Committee', canvas.width / 2, 570);
+                
+                // Convert canvas to image and download
+                const link = document.createElement('a');
+                link.download = `${winner.file.name.replace(/\.[^/.]+$/, "")}_banana_certificate.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            };
+        }
+        
+        function shareCertificate(winner) {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'I won the Banana Curvature Award!',
+                    text: `My banana "${winner.file.name.replace(/\.[^/.]+$/, "")}" scored ${winner.score.toFixed(2)} in the curvature contest!`,
+                    url: window.location.href
+                }).catch(err => {
+                    console.log('Error sharing:', err);
+                    fallbackShare();
+                });
+            } else {
+                fallbackShare();
+            }
+        }
+        
+        function fallbackShare() {
+            const text = `I won the Banana Curvature Award! My banana scored ${winnerData.score.toFixed(2)}!`;
+            const url = window.location.href;
+            window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
+        }
+        
+        function shareResults() {
+            if (winnerData) {
+                shareCertificate(winnerData);
+            } else {
+                alert("First analyze some bananas to share results!");
+            }
+        }
+        
+        function resetApp() {
+            uploadedFiles = [];
+            winnerData = null;
+            fileInput.value = '';
+            resultsDiv.style.display = 'none';
+            certificateDiv.style.display = 'none';
+            analyzeBtn.style.display = 'none';
+            createConfetti();
+        }
+    </script>
+</body>
+</html>
